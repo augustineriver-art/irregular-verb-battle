@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Irregular Verb Pixel Battle · CEFR A1–A2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Reset and strict viewport lock for zero overflow on desktop/projector/tablet */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #060913;
+      color: #f8fafc;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-retro {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      letter-spacing: 0.05em;
+    }
+
+    .pixel-art {
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      shape-rendering: crispEdges;
+    }
+
+    /* Arena Themes */
+    .theme-stadium {
+      background:
+        radial-gradient(circle at 20% 25%, rgba(244, 63, 94, 0.28), transparent 45%),
+        radial-gradient(circle at 80% 25%, rgba(56, 189, 248, 0.28), transparent 45%),
+        linear-gradient(180deg, #0b132b 0%, #1c2541 58%, #090d16 100%);
+    }
+
+    .theme-volcano {
+      background:
+        radial-gradient(circle at 50% 20%, rgba(251, 146, 60, 0.42), transparent 48%),
+        radial-gradient(circle at 18% 45%, rgba(239, 68, 68, 0.36), transparent 45%),
+        radial-gradient(circle at 82% 45%, rgba(250, 204, 21, 0.28), transparent 45%),
+        linear-gradient(180deg, #2b0913 0%, #5c1616 58%, #0d070a 100%);
+    }
+
+    .theme-cyber {
+      background:
+        radial-gradient(circle at 25% 22%, rgba(16, 185, 129, 0.35), transparent 46%),
+        radial-gradient(circle at 75% 22%, rgba(6, 182, 212, 0.35), transparent 46%),
+        linear-gradient(180deg, #042f2e 0%, #064e3b 58%, #021716 100%);
+    }
+
+    /* Dynamic Combat Overlays */
+    .vfx-atk-red {
+      background:
+        radial-gradient(circle at 75% 50%, rgba(244, 63, 94, 0.65), transparent 52%),
+        linear-gradient(90deg, rgba(244, 63, 94, 0.38), rgba(250, 204, 21, 0.3), rgba(244, 63, 94, 0.52)),
+        linear-gradient(180deg, #2a0815 0%, #4c0519 58%, #0c060d 100%) !important;
+    }
+
+    .vfx-atk-blue {
+      background:
+        radial-gradient(circle at 25% 50%, rgba(56, 189, 248, 0.65), transparent 52%),
+        linear-gradient(270deg, rgba(56, 189, 248, 0.38), rgba(34, 211, 238, 0.3), rgba(56, 189, 248, 0.52)),
+        linear-gradient(180deg, #082038 0%, #0c4a6e 58%, #050a14 100%) !important;
+    }
+
+    .vfx-nova {
+      background:
+        radial-gradient(circle at 50% 45%, rgba(250, 204, 21, 0.72), rgba(249, 115, 22, 0.48) 45%, rgba(168, 85, 247, 0.42) 78%),
+        linear-gradient(180deg, #2e1065 0%, #7c2d12 58%, #090d16 100%) !important;
+    }
+
+    .vfx-recoil {
+      background:
+        radial-gradient(circle at 50% 50%, rgba(192, 132, 252, 0.46), rgba(244, 63, 94, 0.28) 56%, transparent 80%),
+        linear-gradient(180deg, #1e0b36 0%, #3b0e2a 58%, #0c0714 100%) !important;
+    }
+
+    /* Perspective Pixel Floor */
+    .pixel-floor {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.1) 2px, transparent 2px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.1) 2px, transparent 2px);
+      background-size: 28px 20px;
+      transform: perspective(300px) rotateX(62deg);
+      transform-origin: center bottom;
+    }
+
+    /* Speedlines & Meteor Storm */
+    .fx-speedlines {
+      background-image: repeating-linear-gradient(
+        0deg,
+        transparent 0px,
+        transparent 7px,
+        rgba(255, 255, 255, 0.18) 8px,
+        transparent 9px
+      );
+      animation: scrollLines 0.22s linear infinite;
+    }
+    @keyframes scrollLines {
+      0% { background-position-y: 0; }
+      100% { background-position-y: 18px; }
+    }
+
+    .fx-storm {
+      background-image:
+        radial-gradient(circle, rgba(253, 224, 71, 0.6) 2px, transparent 2px),
+        radial-gradient(circle, rgba(56, 189, 248, 0.6) 2px, transparent 2px);
+      background-size: 30px 30px;
+      background-position: 0 0, 15px 15px;
+      animation: stormPulse 0.18s steps(2) infinite;
+    }
+    @keyframes stormPulse {
+      0% { opacity: 0.45; transform: scale(1); }
+      100% { opacity: 0.95; transform: scale(1.03); }
+    }
+
+    /* Sprite Keyframes */
+    @keyframes idleLeft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes idleRight {
+      0%, 100% { transform: translateY(0) scaleX(-1); }
+      50% { transform: translateY(-6px) scaleX(-1); }
+    }
+    @keyframes dashLeft {
+      0% { transform: translateX(0) scale(1); }
+      30% { transform: translateX(-14px) scale(0.95); }
+      65% { transform: translateX(110px) scale(1.15); }
+      100% { transform: translateX(0) scale(1); }
+    }
+    @keyframes dashRight {
+      0% { transform: translateX(0) scaleX(-1) scale(1); }
+      30% { transform: translateX(14px) scaleX(-1) scale(0.95); }
+      65% { transform: translateX(-110px) scaleX(-1) scale(1.15); }
+      100% { transform: translateX(0) scaleX(-1) scale(1); }
+    }
+    @keyframes hurtLeft {
+      0%, 100% { transform: translateX(0); filter: brightness(1); }
+      20% { transform: translateX(-14px); filter: brightness(2.8) saturate(3); }
+      45% { transform: translateX(12px); filter: brightness(0.6); }
+      70% { transform: translateX(-8px); filter: brightness(2.2); }
+    }
+    @keyframes hurtRight {
+      0%, 100% { transform: translateX(0) scaleX(-1); filter: brightness(1); }
+      20% { transform: translateX(14px) scaleX(-1); filter: brightness(2.8) saturate(3); }
+      45% { transform: translateX(-12px) scaleX(-1); filter: brightness(0.6); }
+      70% { transform: translateX(8px) scaleX(-1); filter: brightness(2.2); }
+    }
+
+    @keyframes shakeLight {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-6px, 3px); }
+      50% { transform: translate(6px, -3px); }
+      75% { transform: translate(-4px, 2px); }
+    }
+    @keyframes shakeHeavy {
+      0%, 100% { transform: translate(0, 0); }
+      15% { transform: translate(-11px, 6px); }
+      30% { transform: translate(11px, -6px); }
+      45% { transform: translate(-9px, -5px); }
+      60% { transform: translate(9px, 5px); }
+      80% { transform: translate(-5px, 3px); }
+    }
+
+    @keyframes floatPopup {
+      0% { transform: translateY(8px) scale(0.75); opacity: 0; }
+      22% { transform: translateY(-8px) scale(1.15); opacity: 1; }
+      80% { transform: translateY(-22px) scale(1); opacity: 1; }
+      100% { transform: translateY(-34px) scale(0.95); opacity: 0; }
+    }
+
+    @keyframes shieldBurst {
+      0% { transform: scale(0.45); opacity: 0; }
+      30% { transform: scale(1.12); opacity: 1; }
+      80% { transform: scale(1); opacity: 0.92; }
+      100% { transform: scale(1.16); opacity: 0; }
+    }
+
+    .anim-idle-l { animation: idleLeft 1.4s steps(4) infinite; }
+    .anim-idle-r { animation: idleRight 1.4s steps(4) infinite; }
+    .anim-dash-l { animation: dashLeft 0.5s steps(6); }
+    .anim-dash-r { animation: dashRight 0.5s steps(6); }
+    .anim-hurt-l { animation: hurtLeft 0.46s steps(5); }
+    .anim-hurt-r { animation: hurtRight 0.46s steps(5); }
+    .anim-shake-sm { animation: shakeLight 0.35s ease-in-out; }
+    .anim-shake-lg { animation: shakeHeavy 0.5s ease-in-out; }
+    .anim-popup { animation: floatPopup 1.35s ease-out forwards; }
+    .anim-shield { animation: shieldBurst 1.15s ease-out forwards; }
+
+    .hp-bar-fill {
+      transition: width 0.48s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+    }
+
+    .spell-opt {
+      transition: transform 0.08s ease, border-color 0.12s ease, background-color 0.12s ease;
+    }
+    .spell-opt:hover:not(:disabled) {
+      transform: translateY(-2px);
+    }
+    .spell-opt:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="flex flex-col h-[100dvh] w-full overflow-hidden">
+
+  <!-- Top Utility Bar (42px) -->
+  <header class="h-[42px] shrink-0 bg-slate-950 border-b border-slate-800 px-3 sm:px-5 flex items-center justify-between z-40">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="text-base">👾</span>
+      <span class="font-retro font-black text-xs sm:text-sm text-amber-300 truncate">IRREGULAR VERB PIXEL BATTLE</span>
+      <span class="hidden md:inline-block px-2 py-0.5 rounded bg-slate-800 text-[10px] font-black text-slate-300">CEFR A1–A2</span>
+    </div>
+
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="btn-global-mode" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-black text-emerald-300 transition">
+        🧩 OPTIONS
+      </button>
+      <button id="btn-sfx" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-black text-slate-200 transition">
+        🔊 SFX
+      </button>
+      <button id="btn-setup" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-[11px] font-black text-amber-300 transition">
+        ⚙️ SETUP
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Strict Top-to-Bottom Split Screen -->
+  <main class="flex-1 flex flex-col min-h-0 w-full max-w-7xl mx-auto p-2 sm:p-2.5 gap-2">
+
+    <!-- ==================== TOP HALF (~46%): RETRO PIXEL BATTLE ARENA ==================== -->
+    <section id="arena" class="theme-stadium relative h-[46%] min-h-[210px] w-full rounded-2xl sm:rounded-3xl border-2 border-slate-700/80 shadow-2xl overflow-hidden flex flex-col justify-between p-2.5 sm:p-4">
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 pixel-floor opacity-65"></div>
+      <div id="fx-speed" class="hidden pointer-events-none absolute inset-0 fx-speedlines z-10"></div>
+      <div id="fx-storm" class="hidden pointer-events-none absolute inset-0 fx-storm z-10"></div>
+
+      <!-- Top HUD Row: Red HP | Round & Timer | Blue HP -->
+      <div class="relative z-20 grid grid-cols-12 items-start gap-2 sm:gap-3">
+        <!-- Red Team HUD -->
+        <div class="col-span-5 bg-slate-950/90 border-2 border-rose-500/70 rounded-xl sm:rounded-2xl p-2 sm:p-2.5 backdrop-blur-sm">
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="px-1.5 py-0.5 rounded bg-rose-500 text-white font-retro font-black text-[9px]">RED</span>
+              <span id="hud-red-name" class="font-black text-xs sm:text-sm text-white truncate">RED TEAM</span>
+            </div>
+            <span id="hud-red-lv" class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-retro font-black text-[9px] shrink-0">LV.1</span>
+          </div>
+          <div class="w-full h-3 sm:h-3.5 bg-slate-900 rounded p-0.5 border border-slate-700 overflow-hidden">
+            <div id="hud-red-hp-bar" class="hp-bar-fill h-full rounded-xs bg-emerald-400" style="width: 100%;"></div>
+          </div>
+          <div class="flex items-center justify-between mt-1 text-[10px] sm:text-xs font-black">
+            <span class="text-slate-300">HP <strong id="hud-red-hp-val" class="text-white">100</strong></span>
+            <span id="hud-red-streak" class="text-rose-300">🔥0 · ⚔️15</span>
+          </div>
+        </div>
+
+        <!-- Center Round & Clock -->
+        <div class="col-span-2 flex flex-col items-center justify-center">
+          <div class="px-2 py-0.5 sm:py-1 rounded-xl bg-slate-950/90 border border-slate-700 text-center">
+            <div class="font-retro text-[8px] text-slate-400">ROUND</div>
+            <div class="font-black text-xs sm:text-sm text-amber-300 leading-tight">
+              <span id="hud-round-now">1</span>/<span id="hud-round-max" class="text-slate-400 text-xs">15</span>
+            </div>
+          </div>
+          <div id="hud-clock" class="mt-1 px-2 py-0.5 rounded-full bg-indigo-600 text-white font-black text-[10px] sm:text-xs shadow">
+            25s
+          </div>
+        </div>
+
+        <!-- Blue Team HUD -->
+        <div class="col-span-5 bg-slate-950/90 border-2 border-sky-400/70 rounded-xl sm:rounded-2xl p-2 sm:p-2.5 backdrop-blur-sm">
+          <div class="flex items-center justify-between gap-1 mb-1">
+            <span id="hud-blue-lv" class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-retro font-black text-[9px] shrink-0">LV.1</span>
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="hud-blue-name" class="font-black text-xs sm:text-sm text-white truncate">BLUE TEAM</span>
+              <span class="px-1.5 py-0.5 rounded bg-sky-400 text-slate-950 font-retro font-black text-[9px]">BLUE</span>
+            </div>
+          </div>
+          <div class="w-full h-3 sm:h-3.5 bg-slate-900 rounded p-0.5 border border-slate-700 overflow-hidden">
+            <div id="hud-blue-hp-bar" class="hp-bar-fill h-full rounded-xs bg-emerald-400 ml-auto" style="width: 100%;"></div>
+          </div>
+          <div class="flex items-center justify-between mt-1 text-[10px] sm:text-xs font-black">
+            <span id="hud-blue-streak" class="text-sky-300">🔥0 · ⚔️15</span>
+            <span class="text-slate-300">HP <strong id="hud-blue-hp-val" class="text-white">100</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Battle Stage Floor: Red Sprite | Beams & Priority Banner | Blue Sprite -->
+      <div class="relative z-20 flex-1 flex items-end justify-between px-4 sm:px-16 pb-1">
+        <!-- Red Monster -->
+        <div class="relative flex flex-col items-center">
+          <div id="pop-red" class="hidden absolute -top-9 z-30 whitespace-nowrap font-black text-base sm:text-2xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]"></div>
+          <!-- Hexagonal Energy Shield -->
+          <div id="shield-red" class="hidden absolute inset-0 -m-4 z-20 flex items-center justify-center pointer-events-none">
+            <svg viewBox="0 0 120 120" class="w-28 h-28 sm:w-36 sm:h-36 drop-shadow-[0_0_16px_#38bdf8]">
+              <polygon points="60,6 108,33 108,87 60,114 12,87 12,33" fill="rgba(56,189,248,0.24)" stroke="#38bdf8" stroke-width="5"/>
+              <polygon points="60,18 96,39 96,81 60,102 24,81 24,39" fill="none" stroke="#bae6fd" stroke-width="2.5" stroke-dasharray="6 4"/>
+            </svg>
+          </div>
+          <div id="sprite-red" class="w-20 h-20 sm:w-28 sm:h-28 anim-idle-l relative z-10"></div>
+          <div class="w-20 sm:w-28 h-3 -mt-1 bg-rose-500/35 border border-rose-400/60 rounded-xs"></div>
+        </div>
+
+        <!-- Center Attack Beams & Status Callout -->
+        <div class="flex-1 flex flex-col items-center justify-center relative h-24 mx-2">
+          <div id="beam-red" class="hidden absolute left-0 right-0 z-20 rounded-full"></div>
+          <div id="beam-blue" class="hidden absolute left-0 right-0 z-20 rounded-full"></div>
+
+          <div id="callout-box" class="z-30 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-slate-950/90 border border-slate-700 text-center shadow-xl">
+            <div id="callout-top" class="font-retro font-black text-[11px] sm:text-xs text-amber-300">⚡ SPEED PRIORITY PK</div>
+            <div id="callout-bot" class="text-[11px] font-bold text-slate-300 mt-0.5">Faster right answer strikes first!</div>
+          </div>
+        </div>
+
+        <!-- Blue Monster -->
+        <div class="relative flex flex-col items-center">
+          <div id="pop-blue" class="hidden absolute -top-9 z-30 whitespace-nowrap font-black text-base sm:text-2xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)]"></div>
+          <!-- Hexagonal Energy Shield -->
+          <div id="shield-blue" class="hidden absolute inset-0 -m-4 z-20 flex items-center justify-center pointer-events-none">
+            <svg viewBox="0 0 120 120" class="w-28 h-28 sm:w-36 sm:h-36 drop-shadow-[0_0_16px_#38bdf8]">
+              <polygon points="60,6 108,33 108,87 60,114 12,87 12,33" fill="rgba(56,189,248,0.24)" stroke="#38bdf8" stroke-width="5"/>
+              <polygon points="60,18 96,39 96,81 60,102 24,81 24,39" fill="none" stroke="#bae6fd" stroke-width="2.5" stroke-dasharray="6 4"/>
+            </svg>
+          </div>
+          <div id="sprite-blue" class="w-20 h-20 sm:w-28 sm:h-28 anim-idle-r relative z-10"></div>
+          <div class="w-20 sm:w-28 h-3 -mt-1 bg-sky-400/35 border border-sky-300/60 rounded-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== BOTTOM HALF (~54%): DUAL INDEPENDENT PLAYER CONSOLES ==================== -->
+    <section class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-2.5 relative">
+
+      <!-- RED TEAM CONSOLE (LEFT) -->
+      <div class="relative rounded-2xl sm:rounded-3xl bg-slate-900/95 border-2 border-rose-500/60 p-2.5 sm:p-3.5 flex flex-col justify-between overflow-hidden">
+        <!-- Console Header: Tier Tag | Skill Name | Per-team Mode Toggle -->
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded bg-rose-500 text-white font-retro font-black text-[9px]">RED · 1–4</span>
+            <span id="red-tier-tag" class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-retro font-black text-[9px]">LV.1 SIMPLE</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="red-skill-tag" class="hidden sm:inline-block px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 text-[10px] font-black">⚡ SPARK</span>
+            <button id="btn-red-mode" type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-black text-slate-200">
+              ⌨️ TYPE
+            </button>
+          </div>
+        </div>
+
+        <!-- Sentence Prompt Box (NO morphological hints!) -->
+        <div class="my-auto py-1.5 px-3 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col justify-center min-h-[68px] sm:min-h-[82px]">
+          <p id="red-sentence" class="text-sm sm:text-base lg:text-lg font-extrabold text-white leading-snug">
+            I ______ to school yesterday.
+            <span class="inline-block ml-1 px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-300 font-black text-xs sm:text-sm">[go]</span>
+          </p>
+        </div>
+
+        <!-- 4 Spelling Options OR Typing Box -->
+        <div id="red-opts-grid" class="grid grid-cols-2 gap-1.5 sm:gap-2"></div>
+        <div id="red-type-box" class="hidden flex gap-2">
+          <input id="red-type-inp" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type past tense..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border-2 border-rose-500/50 text-white font-black text-sm sm:text-base focus:outline-none focus:border-rose-400" />
+          <button id="red-type-sub" type="button" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-black text-xs sm:text-sm shrink-0">LOCK ⚡</button>
+        </div>
+
+        <!-- Anti-Cheat Lock Mask -->
+        <div id="red-lock-mask" class="hidden absolute inset-0 bg-slate-950/94 backdrop-blur-md z-20 flex flex-col items-center justify-center p-4 text-center">
+          <div class="text-3xl mb-1">⚡</div>
+          <div class="font-retro font-black text-sm text-rose-400">LOCKED ⚡</div>
+          <div id="red-lock-time" class="text-xs font-black text-slate-400 mt-1">0.00s</div>
+        </div>
+      </div>
+
+      <!-- BLUE TEAM CONSOLE (RIGHT) -->
+      <div class="relative rounded-2xl sm:rounded-3xl bg-slate-900/95 border-2 border-sky-400/60 p-2.5 sm:p-3.5 flex flex-col justify-between overflow-hidden">
+        <!-- Console Header: Tier Tag | Skill Name | Per-team Mode Toggle -->
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded bg-sky-400 text-slate-950 font-retro font-black text-[9px]">BLUE · 7–0</span>
+            <span id="blue-tier-tag" class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-retro font-black text-[9px]">LV.1 SIMPLE</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <span id="blue-skill-tag" class="hidden sm:inline-block px-2 py-0.5 rounded bg-sky-400/15 text-sky-300 text-[10px] font-black">⚡ SPARK</span>
+            <button id="btn-blue-mode" type="button" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-black text-slate-200">
+              ⌨️ TYPE
+            </button>
+          </div>
+        </div>
+
+        <!-- Sentence Prompt Box (NO morphological hints!) -->
+        <div class="my-auto py-1.5 px-3 rounded-2xl bg-slate-950 border border-slate-800 flex flex-col justify-center min-h-[68px] sm:min-h-[82px]">
+          <p id="blue-sentence" class="text-sm sm:text-base lg:text-lg font-extrabold text-white leading-snug">
+            We ______ a big dog in the park.
+            <span class="inline-block ml-1 px-2 py-0.5 rounded bg-sky-400/20 border border-sky-400/40 text-sky-300 font-black text-xs sm:text-sm">[see]</span>
+          </p>
+        </div>
+
+        <!-- 4 Spelling Options OR Typing Box -->
+        <div id="blue-opts-grid" class="grid grid-cols-2 gap-1.5 sm:gap-2"></div>
+        <div id="blue-type-box" class="hidden flex gap-2">
+          <input id="blue-type-inp" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Type past tense..." class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border-2 border-sky-400/50 text-white font-black text-sm sm:text-base focus:outline-none focus:border-sky-300" />
+          <button id="blue-type-sub" type="button" class="px-4 py-2 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-black text-xs sm:text-sm shrink-0">LOCK ⚡</button>
+        </div>
+
+        <!-- Anti-Cheat Lock Mask -->
+        <div id="blue-lock-mask" class="hidden absolute inset-0 bg-slate-950/94 backdrop-blur-md z-20 flex flex-col items-center justify-center p-4 text-center">
+          <div class="text-3xl mb-1">⚡</div>
+          <div class="font-retro font-black text-sm text-sky-400">LOCKED ⚡</div>
+          <div id="blue-lock-time" class="text-xs font-black text-slate-400 mt-1">0.00s</div>
+        </div>
+      </div>
+
+      <!-- Round Resolution Bar (Appears at bottom when round resolves) -->
+      <div id="round-bar" class="hidden md:col-span-2 rounded-2xl bg-slate-950/95 border-2 border-amber-400 px-3.5 py-2 flex items-center justify-between gap-2 shadow-2xl z-30">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs sm:text-sm font-black min-w-0">
+          <span id="bar-badge" class="px-2.5 py-0.5 rounded-lg bg-amber-400 text-slate-950 shrink-0">RESULT</span>
+          <span id="bar-red-res" class="text-rose-300 truncate">RED: go → went</span>
+          <span class="text-slate-600">|</span>
+          <span id="bar-blue-res" class="text-sky-300 truncate">BLUE: see → saw</span>
+        </div>
+        <button id="btn-next-round" type="button" class="px-4 py-1.5 sm:py-2 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 font-black text-xs sm:text-sm shrink-0 shadow">
+          NEXT ▶
+        </button>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ==================== PRE-GAME SETUP MODAL ==================== -->
+  <div id="modal-setup" class="fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-slate-900 border-2 border-slate-700 rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl max-h-[95dvh] overflow-y-auto">
+      <div class="text-center mb-4">
+        <span class="px-2.5 py-0.5 rounded bg-amber-400/15 text-amber-300 font-retro font-black text-[10px]">CEFR A1–A2 · CLASSROOM PK</span>
+        <h2 class="text-xl sm:text-2xl font-black text-white mt-1.5">IRREGULAR VERB PIXEL BATTLE</h2>
+      </div>
+
+      <!-- Team Customization -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-4">
+        <!-- Red Team -->
+        <div class="rounded-2xl bg-rose-950/35 border-2 border-rose-500/50 p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2 py-0.5 rounded bg-rose-500 text-white font-retro font-black text-[9px]">RED TEAM (LEFT)</span>
+            <span class="text-[11px] font-bold text-rose-300">Keys 1–4</span>
+          </div>
+          <input id="cfg-red-name" type="text" maxlength="16" value="RED TEAM" class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-rose-500/40 text-white font-black text-sm mb-2.5 focus:outline-none" />
+          <div id="cfg-red-sprites" class="grid grid-cols-4 gap-1.5"></div>
+        </div>
+
+        <!-- Blue Team -->
+        <div class="rounded-2xl bg-sky-950/35 border-2 border-sky-400/50 p-3.5">
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2 py-0.5 rounded bg-sky-400 text-slate-950 font-retro font-black text-[9px]">BLUE TEAM (RIGHT)</span>
+            <span class="text-[11px] font-bold text-sky-300">Keys 7–0</span>
+          </div>
+          <input id="cfg-blue-name" type="text" maxlength="16" value="BLUE TEAM" class="w-full px-3 py-1.5 rounded-xl bg-slate-950 border border-sky-400/40 text-white font-black text-sm mb-2.5 focus:outline-none" />
+          <div id="cfg-blue-sprites" class="grid grid-cols-4 gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Match Rules Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-5">
+        <!-- Starting HP -->
+        <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+          <div class="text-[11px] font-extrabold text-slate-400 mb-1.5">STARTING HP</div>
+          <div class="grid grid-cols-3 gap-1">
+            <button type="button" data-hp="100" class="cfg-hp py-1.5 rounded-lg text-xs font-black bg-emerald-400/20 border border-emerald-400 text-emerald-300">100</button>
+            <button type="button" data-hp="150" class="cfg-hp py-1.5 rounded-lg text-xs font-black bg-slate-900 border border-slate-800 text-slate-400">150</button>
+            <button type="button" data-hp="200" class="cfg-hp py-1.5 rounded-lg text-xs font-black bg-slate-900 border border-slate-800 text-slate-400">200</button>
+          </div>
+        </div>
+
+        <!-- Rounds -->
+        <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+          <div class="text-[11px] font-extrabold text-slate-400 mb-1.5">ROUNDS</div>
+          <div class="grid grid-cols-3 gap-1">
+            <button type="button" data-rounds="10" class="cfg-rounds py-1.5 rounded-lg text-xs font-black bg-slate-900 border border-slate-800 text-slate-400">10</button>
+            <button type="button" data-rounds="15" class="cfg-rounds py-1.5 rounded-lg text-xs font-black bg-amber-400/20 border border-amber-400 text-amber-300">15</button>
+            <button type="button" data-rounds="20" class="cfg-rounds py-1.5 rounded-lg text-xs font-black bg-slate-900 border border-slate-800 text-slate-400">20</button>
+          </div>
+        </div>
+
+        <!-- Input Mode -->
+        <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+          <div class="text-[11px] font-extrabold text-slate-400 mb-1.5">INPUT MODE</div>
+          <div class="grid grid-cols-2 gap-1">
+            <button type="button" data-mode="options" class="cfg-mode py-1.5 rounded-lg text-xs font-black bg-sky-400/20 border border-sky-400 text-sky-300">OPTIONS</button>
+            <button type="button" data-mode="typing" class="cfg-mode py-1.5 rounded-lg text-xs font-black bg-slate-900 border border-slate-800 text-slate-400">TYPING</button>
+          </div>
+        </div>
+
+        <!-- Arena Theme -->
+        <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800">
+          <div class="text-[11px] font-extrabold text-slate-400 mb-1.5">ARENA THEME</div>
+          <div class="grid grid-cols-3 gap-1">
+            <button type="button" data-theme="theme-stadium" class="cfg-theme py-1.5 rounded-lg text-[10px] font-black bg-indigo-400/20 border border-indigo-400 text-indigo-300">STADIUM</button>
+            <button type="button" data-theme="theme-volcano" class="cfg-theme py-1.5 rounded-lg text-[10px] font-black bg-slate-900 border border-slate-800 text-slate-400">VOLCANO</button>
+            <button type="button" data-theme="theme-cyber" class="cfg-theme py-1.5 rounded-lg text-[10px] font-black bg-slate-900 border border-slate-800 text-slate-400">FOREST</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="btn-start-game" type="button" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 via-amber-400 to-sky-400 text-slate-950 font-black text-base sm:text-lg shadow-lg hover:brightness-105 transition">
+        ⚔️ START BATTLE
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== END-OF-BATTLE VICTORY SCREEN ==================== -->
+  <div id="modal-victory" class="hidden fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-slate-900 border-2 border-amber-400/60 rounded-3xl max-w-3xl w-full p-5 sm:p-6 shadow-2xl max-h-[94dvh] overflow-y-auto">
+      <div class="text-center mb-4">
+        <div class="text-4xl mb-1">🏆</div>
+        <h2 id="vic-title" class="text-xl sm:text-3xl font-black text-amber-300">RED TEAM WINS!</h2>
+      </div>
+
+      <div id="vic-cards" class="grid grid-cols-2 gap-3 mb-4"></div>
+
+      <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3.5 mb-4">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-black text-slate-300">MISSED VERBS REVIEW</span>
+          <span id="vic-err-badge" class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 text-xs font-black">0</span>
+        </div>
+        <div id="vic-err-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto"></div>
+      </div>
+
+      <div class="flex gap-3">
+        <button id="btn-rematch" type="button" class="flex-1 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base transition">
+          🔄 REMATCH
+        </button>
+        <button id="btn-back-setup" type="button" class="flex-1 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-black text-sm sm:text-base transition">
+          ⚙️ SETUP
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. 16x16 INLINE SVG PIXEL MONSTERS & SKILL TIERS
+     * =========================================================================
+     */
+    const MONSTERS = [
+      {
+        id: 'flame',
+        name: 'PYRO',
+        svg: `
+          <svg viewBox="0 0 16 16" class="w-full h-full pixel-art">
+            <rect x="4" y="1" width="2" height="2" fill="#f43f5e"/>
+            <rect x="10" y="1" width="2" height="2" fill="#f43f5e"/>
+            <rect x="4" y="3" width="8" height="6" fill="#fb7185"/>
+            <rect x="6" y="6" width="5" height="3" fill="#fde68a"/>
+            <rect x="5" y="4" width="2" height="2" fill="#0f172a"/>
+            <rect x="9" y="4" width="2" height="2" fill="#0f172a"/>
+            <rect x="1" y="5" width="3" height="3" fill="#f97316"/>
+            <rect x="0" y="4" width="2" height="2" fill="#fde047"/>
+            <rect x="4" y="9" width="8" height="4" fill="#e11d48"/>
+            <rect x="6" y="10" width="4" height="3" fill="#fef08a"/>
+            <rect x="4" y="13" width="3" height="2" fill="#be123c"/>
+            <rect x="9" y="13" width="3" height="2" fill="#be123c"/>
+            <rect x="12" y="10" width="2" height="2" fill="#f97316"/>
+            <rect x="14" y="8" width="2" height="2" fill="#fde047"/>
+          </svg>
+        `
+      },
+      {
+        id: 'aqua',
+        name: 'HYDRO',
+        svg: `
+          <svg viewBox="0 0 16 16" class="w-full h-full pixel-art">
+            <rect x="7" y="1" width="2" height="2" fill="#7dd3fc"/>
+            <rect x="5" y="3" width="6" height="5" fill="#38bdf8"/>
+            <rect x="6" y="4" width="2" height="2" fill="#0f172a"/>
+            <rect x="9" y="4" width="2" height="2" fill="#0f172a"/>
+            <rect x="3" y="8" width="10" height="5" fill="#0284c7"/>
+            <rect x="5" y="9" width="6" height="3" fill="#e0f2fe"/>
+            <rect x="3" y="13" width="3" height="2" fill="#0369a1"/>
+            <rect x="10" y="13" width="3" height="2" fill="#0369a1"/>
+            <rect x="13" y="10" width="2" height="2" fill="#38bdf8"/>
+          </svg>
+        `
+      },
+      {
+        id: 'volt',
+        name: 'VOLT',
+        svg: `
+          <svg viewBox="0 0 16 16" class="w-full h-full pixel-art">
+            <rect x="2" y="1" width="2" height="3" fill="#fde047"/>
+            <rect x="12" y="1" width="2" height="3" fill="#fde047"/>
+            <rect x="2" y="0" width="2" height="1" fill="#0f172a"/>
+            <rect x="12" y="0" width="2" height="1" fill="#0f172a"/>
+            <rect x="3" y="4" width="10" height="7" fill="#facc15"/>
+            <rect x="4" y="11" width="8" height="3" fill="#eab308"/>
+            <rect x="5" y="6" width="2" height="2" fill="#0f172a"/>
+            <rect x="9" y="6" width="2" height="2" fill="#0f172a"/>
+            <rect x="4" y="8" width="2" height="1" fill="#ef4444"/>
+            <rect x="10" y="8" width="2" height="1" fill="#ef4444"/>
+            <rect x="7" y="9" width="2" height="1" fill="#854d0e"/>
+            <rect x="0" y="9" width="2" height="2" fill="#facc15"/>
+            <rect x="1" y="7" width="2" height="2" fill="#facc15"/>
+            <rect x="4" y="14" width="2" height="2" fill="#ca8a04"/>
+            <rect x="10" y="14" width="2" height="2" fill="#ca8a04"/>
+          </svg>
+        `
+      },
+      {
+        id: 'leaf',
+        name: 'FLORA',
+        svg: `
+          <svg viewBox="0 0 16 16" class="w-full h-full pixel-art">
+            <rect x="3" y="1" width="2" height="2" fill="#22c55e"/>
+            <rect x="11" y="1" width="2" height="2" fill="#22c55e"/>
+            <rect x="7" y="1" width="2" height="2" fill="#4ade80"/>
+            <rect x="4" y="3" width="8" height="5" fill="#34d399"/>
+            <rect x="5" y="5" width="2" height="1" fill="#0f172a"/>
+            <rect x="9" y="5" width="2" height="1" fill="#0f172a"/>
+            <rect x="4" y="8" width="8" height="5" fill="#10b981"/>
+            <rect x="6" y="9" width="4" height="3" fill="#d1fae5"/>
+            <rect x="4" y="13" width="2" height="2" fill="#047857"/>
+            <rect x="10" y="13" width="2" height="2" fill="#047857"/>
+            <rect x="12" y="8" width="3" height="3" fill="#6ee7b7"/>
+          </svg>
+        `
+      }
+    ];
+
+    const SKILL_TIERS = [
+      {
+        label: 'LV.1 SIMPLE',
+        skill: '⚡ SPARK',
+        redBeam: 'h-3 bg-gradient-to-r from-rose-500 via-orange-300 to-white shadow-[0_0_16px_#fb7185]',
+        blueBeam: 'h-3 bg-gradient-to-l from-sky-400 via-cyan-200 to-white shadow-[0_0_16px_#38bdf8]'
+      },
+      {
+        label: 'LV.2 EXPANDED',
+        skill: '🔥 FLAME BEAM',
+        redBeam: 'h-5 bg-gradient-to-r from-red-600 via-amber-300 to-white shadow-[0_0_26px_#f97316] border-y-2 border-amber-200',
+        blueBeam: 'h-5 bg-gradient-to-l from-blue-600 via-cyan-300 to-white shadow-[0_0_26px_#22d3ee] border-y-2 border-cyan-200'
+      },
+      {
+        label: 'LV.3 COMPOUND',
+        skill: '⚡ THUNDER NOVA',
+        redBeam: 'h-7 bg-gradient-to-r from-rose-600 via-yellow-300 to-white shadow-[0_0_34px_#facc15] border-y-2 border-white',
+        blueBeam: 'h-7 bg-gradient-to-l from-indigo-500 via-sky-300 to-white shadow-[0_0_34px_#38bdf8] border-y-2 border-white'
+      },
+      {
+        label: 'LV.4 COMPLEX',
+        skill: '☄️ HYPER METEOR',
+        redBeam: 'h-9 bg-gradient-to-r from-fuchsia-600 via-amber-300 to-white shadow-[0_0_44px_#facc15] border-y-4 border-yellow-200',
+        blueBeam: 'h-9 bg-gradient-to-l from-purple-600 via-cyan-300 to-white shadow-[0_0_44px_#38bdf8] border-y-4 border-cyan-200'
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. 4-TIER PROGRESSIVE SENTENCE BANK (CEFR A1–A2 IRREGULAR VERBS)
+     *    Tier 1: 4–6 words (Simple)
+     *    Tier 2: 7–10 words (Expanded with time/place details)
+     *    Tier 3: 11–15 words (Compound with and / but / so)
+     *    Tier 4: 16–22+ words (Complex multi-clause with although / because / when / while / before)
+     * =========================================================================
+     */
+    const SENTENCE_TIERS = {
+      1: [
+        { v1: 'go', v2: 'went', opts: ['went', 'goed', 'gone', 'wented'], s: 'I ______ to school yesterday.' },
+        { v1: 'see', v2: 'saw', opts: ['saw', 'seed', 'seen', 'sawed'], s: 'We ______ a big dog.' },
+        { v1: 'eat', v2: 'ate', opts: ['ate', 'eated', 'eaten', 'ated'], s: 'She ______ two red apples.' },
+        { v1: 'come', v2: 'came', opts: ['came', 'comed', 'come', 'camed'], s: 'Tom ______ home very late.' },
+        { v1: 'have', v2: 'had', opts: ['had', 'haved', 'has', 'hadded'], s: 'They ______ a fun party.' },
+        { v1: 'do', v2: 'did', opts: ['did', 'doed', 'done', 'didded'], s: 'He ______ his homework fast.' },
+        { v1: 'make', v2: 'made', opts: ['made', 'maked', 'maden', 'maded'], s: 'Mom ______ a sweet cake.' },
+        { v1: 'get', v2: 'got', opts: ['got', 'getted', 'gotten', 'goted'], s: 'I ______ a nice gift.' },
+        { v1: 'take', v2: 'took', opts: ['took', 'taked', 'taken', 'tooked'], s: 'She ______ my blue pen.' },
+        { v1: 'give', v2: 'gave', opts: ['gave', 'gived', 'given', 'gaved'], s: 'Dad ______ me five dollars.' },
+        { v1: 'say', v2: 'said', opts: ['said', 'sayed', 'saided', 'sayd'], s: 'He ______ hello to us.' },
+        { v1: 'run', v2: 'ran', opts: ['ran', 'runned', 'run', 'ranned'], s: 'The cat ______ away quickly.' },
+        { v1: 'sit', v2: 'sat', opts: ['sat', 'sitted', 'sited', 'satted'], s: 'We ______ on the grass.' },
+        { v1: 'meet', v2: 'met', opts: ['met', 'meeted', 'meet', 'metted'], s: 'I ______ Lucy at noon.' }
+      ],
+      2: [
+        { v1: 'buy', v2: 'bought', opts: ['bought', 'buyed', 'brought', 'boughted'], s: 'Yesterday morning, my father ______ a new blue bicycle.' },
+        { v1: 'write', v2: 'wrote', opts: ['wrote', 'writed', 'written', 'wroted'], s: 'Last night, Sarah ______ a long letter to her cousin.' },
+        { v1: 'drink', v2: 'drank', opts: ['drank', 'drinked', 'drunk', 'dranked'], s: 'After the soccer game, we ______ cold orange juice.' },
+        { v1: 'swim', v2: 'swam', opts: ['swam', 'swimmed', 'swum', 'swammed'], s: 'On Sunday afternoon, the boys ______ in the lake.' },
+        { v1: 'sing', v2: 'sang', opts: ['sang', 'singed', 'sung', 'sanged'], s: 'At the school concert, Lily ______ her favorite song.' },
+        { v1: 'drive', v2: 'drove', opts: ['drove', 'drived', 'driven', 'droved'], s: 'Early this morning, Uncle Ben ______ to the airport.' },
+        { v1: 'ride', v2: 'rode', opts: ['rode', 'rided', 'ridden', 'roded'], s: 'After school yesterday, Kevin ______ his bike home.' },
+        { v1: 'find', v2: 'found', opts: ['found', 'finded', 'founded', 'founden'], s: 'Under the classroom desk, I ______ my lost watch.' },
+        { v1: 'sleep', v2: 'slept', opts: ['slept', 'sleeped', 'sleped', 'slepted'], s: 'Because of the rain, the baby ______ all morning.' },
+        { v1: 'keep', v2: 'kept', opts: ['kept', 'keeped', 'kepted', 'keepen'], s: 'In her small box, Amy ______ all her old photos.' },
+        { v1: 'feel', v2: 'felt', opts: ['felt', 'feeled', 'felted', 'fellen'], s: 'After winning the race, our team ______ very proud.' },
+        { v1: 'tell', v2: 'told', opts: ['told', 'telled', 'tolded', 'tellen'], s: 'Before bedtime last night, Grandpa ______ us a story.' },
+        { v1: 'sell', v2: 'sold', opts: ['sold', 'selled', 'solded', 'sellen'], s: 'At the weekend market, they ______ fresh apples and bread.' },
+        { v1: 'know', v2: 'knew', opts: ['knew', 'knowed', 'known', 'knewed'], s: 'During the English quiz, Maria ______ every single answer.' }
+      ],
+      3: [
+        { v1: 'catch', v2: 'caught', opts: ['caught', 'catched', 'caughted', 'cought'], s: 'Tom woke up very early, and he ______ the first bus to the city.' },
+        { v1: 'teach', v2: 'taught', opts: ['taught', 'teached', 'tought', 'taughted'], s: 'Our music teacher played the piano, and she ______ us a new English song.' },
+        { v1: 'think', v2: 'thought', opts: ['thought', 'thinked', 'throught', 'thoughted'], s: 'The math test looked difficult at first, but I ______ carefully and solved it.' },
+        { v1: 'bring', v2: 'brought', opts: ['brought', 'bringed', 'bought', 'broughted'], s: 'It looked cloudy in the morning, so everyone ______ an umbrella to school.' },
+        { v1: 'fly', v2: 'flew', opts: ['flew', 'flied', 'flown', 'flewed'], s: 'The wind was strong in the park, so our red kite ______ very high.' },
+        { v1: 'draw', v2: 'drew', opts: ['drew', 'drawed', 'drawn', 'drewed'], s: 'Emma opened her new sketchbook, and she ______ a colorful picture of a dragon.' },
+        { v1: 'wear', v2: 'wore', opts: ['wore', 'weared', 'worn', 'wored'], s: 'The weather turned cold yesterday, so Peter ______ his thick winter coat outside.' },
+        { v1: 'break', v2: 'broke', opts: ['broke', 'breaked', 'broken', 'broked'], s: 'The puppy jumped onto the table, and it accidentally ______ my favorite glass cup.' },
+        { v1: 'speak', v2: 'spoke', opts: ['spoke', 'speaked', 'spoken', 'spoked'], s: 'Mia was nervous on stage, but she ______ clearly in front of the class.' },
+        { v1: 'choose', v2: 'chose', opts: ['chose', 'choosed', 'chosen', 'chosed'], s: 'There were many books on the shelf, so David ______ an adventure story.' },
+        { v1: 'forget', v2: 'forgot', opts: ['forgot', 'forgetted', 'forgotten', 'forgotted'], s: 'Jack packed his schoolbag in a hurry, and he ______ his English workbook at home.' },
+        { v1: 'lose', v2: 'lost', opts: ['lost', 'losed', 'loosed', 'losted'], s: 'We played well in the second half, but we still ______ the final match.' },
+        { v1: 'win', v2: 'won', opts: ['won', 'winned', 'woned', 'wun'], s: 'Our class practiced every afternoon, so we finally ______ first prize on sports day.' },
+        { v1: 'send', v2: 'sent', opts: ['sent', 'sended', 'sented', 'senden'], s: 'After arriving in London, Jenny ______ a beautiful postcard to her best friend.' }
+      ],
+      4: [
+        { v1: 'read', v2: 'read', opts: ['read', 'red', 'readed', 'reads'], s: 'Although the science book had more than two hundred pages, Leo ______ the entire story before he went to sleep.' },
+        { v1: 'understand', v2: 'understood', opts: ['understood', 'understanded', 'understant', 'understooded'], s: 'When the teacher explained the grammar rule with clear examples, every student finally ______ how to use the past tense.' },
+        { v1: 'fall', v2: 'fell', opts: ['fell', 'falled', 'fallen', 'felled'], s: 'While Ben was running quickly down the wet stairs after lunch, he slipped and ______ onto the floor.' },
+        { v1: 'hold', v2: 'held', opts: ['held', 'holded', 'holden', 'helded'], s: 'Because the little boy was afraid of crossing the busy street alone, his older sister ______ his hand tightly.' },
+        { v1: 'stand', v2: 'stood', opts: ['stood', 'standed', 'stooded', 'standen'], s: 'When the principal walked into the noisy classroom yesterday morning, all the students immediately ______ up to say hello.' },
+        { v1: 'pay', v2: 'paid', opts: ['paid', 'payed', 'paided', 'payden'], s: 'Before they left the busy bookstore near the station, Lucy ______ for three comic books with her pocket money.' },
+        { v1: 'hear', v2: 'heard', opts: ['heard', 'heared', 'hearden', 'hird'], s: 'While we were walking quietly through the forest path, we suddenly ______ a strange bird singing above our heads.' },
+        { v1: 'leave', v2: 'left', opts: ['left', 'leaved', 'leaft', 'lefted'], s: 'Although the birthday party was still very exciting, Daniel ______ early because he had to catch the last train.' },
+        { v1: 'put', v2: 'put', opts: ['put', 'putted', 'poot', 'putten'], s: 'After she finished cleaning her study desk last night, Alice carefully ______ all her colored pencils back into the box.' },
+        { v1: 'cut', v2: 'cut', opts: ['cut', 'cutted', 'cat', 'cutten'], s: 'While my mother was preparing fresh fruit salad in the kitchen, she ______ the strawberries into small heart shapes.' },
+        { v1: 'hurt', v2: 'hurt', opts: ['hurt', 'hurted', 'hart', 'hurtten'], s: 'Because he did not wear his knee pads during skateboarding practice, Alex ______ his left knee when he hit the wall.' },
+        { v1: 'steal', v2: 'stole', opts: ['stole', 'stealed', 'stolen', 'stoled'], s: 'While the hungry campers were busy lighting the campfire, a clever monkey quietly ______ two bananas from their open bag.' },
+        { v1: 'fight', v2: 'fought', opts: ['fought', 'fighted', 'faught', 'foughted'], s: 'Although the opposing team was much taller and stronger, our brave players ______ hard until the final whistle blew.' },
+        { v1: 'begin', v2: 'began', opts: ['began', 'begined', 'begun', 'beganned'], s: 'When the dark clouds covered the bright afternoon sky, heavy rain suddenly ______ to fall on the playground.' }
+      ]
+    };
+
+    /**
+     * =========================================================================
+     * 3. SYNTHESIZED RETRO CHIPTUNE AUDIO (WEB AUDIO API)
+     * =========================================================================
+     */
+    class RetroAudio {
+      constructor() {
+        this.enabled = true;
+        this.ctx = null;
+      }
+
+      unlock() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      play(freq, type, dur, delay = 0, vol = 0.14, endFreq = null) {
+        if (!this.enabled) return;
+        try {
+          this.unlock();
+          if (!this.ctx) return;
+          const t = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t);
+          if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + dur);
+          gain.gain.setValueAtTime(vol, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t);
+          osc.stop(t + dur);
+        } catch (err) {}
+      }
+
+      lock() {
+        this.play(740, 'square', 0.06, 0, 0.1, 1120);
+      }
+
+      attack(tierIndex) {
+        const baseF = tierIndex >= 3 ? 1240 : tierIndex === 2 ? 1040 : tierIndex === 1 ? 880 : 740;
+        this.play(baseF, 'square', 0.26, 0, 0.15, 200);
+        this.play(155, 'sawtooth', 0.24, 0.14, 0.2, 46);
+        if (tierIndex >= 2) this.play(110, 'square', 0.28, 0.18, 0.18, 36);
+      }
+
+      shield() {
+        this.play(660, 'triangle', 0.16, 0.12, 0.17);
+        this.play(990, 'triangle', 0.22, 0.18, 0.17);
+      }
+
+      recoil() {
+        this.play(230, 'sawtooth', 0.22, 0, 0.15, 105);
+      }
+
+      victory() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+          this.play(f, 'square', 0.18, idx * 0.11, 0.15);
+        });
+      }
+    }
+
+    const audio = new RetroAudio();
+
+    /**
+     * =========================================================================
+     * 4. GAME STATE & COMBAT ENGINE
+     * =========================================================================
+     */
+    const BASE_DMG = 15;
+    const STREAK_STEP = 5;
+    const RECOIL_DMG = 5;
+    const ROUND_SECONDS = 25;
+
+    const state = {
+      maxHp: 100,
+      maxRounds: 15,
+      theme: 'theme-stadium',
+      defaultMode: 'options',
+
+      round: 1,
+      roundStartTs: 0,
+      resolved: false,
+      timeLeft: ROUND_SECONDS,
+      timerHandle: null,
+      missedLog: [],
+
+      red: {
+        name: 'RED TEAM',
+        monsterId: 'flame',
+        hp: 100,
+        streak: 0,
+        correctCount: 0,
+        mode: 'options',
+        usedVerbs: new Set(),
+        question: null,
+        choice: null,
+        lockTs: null
+      },
+      blue: {
+        name: 'BLUE TEAM',
+        monsterId: 'aqua',
+        hp: 100,
+        streak: 0,
+        correctCount: 0,
+        mode: 'options',
+        usedVerbs: new Set(),
+        question: null,
+        choice: null,
+        lockTs: null
+      }
+    };
+
+    const dom = {
+      arena: document.getElementById('arena'),
+      fxSpeed: document.getElementById('fx-speed'),
+      fxStorm: document.getElementById('fx-storm'),
+
+      hudRedName: document.getElementById('hud-red-name'),
+      hudBlueName: document.getElementById('hud-blue-name'),
+      hudRedLv: document.getElementById('hud-red-lv'),
+      hudBlueLv: document.getElementById('hud-blue-lv'),
+      hudRedHpBar: document.getElementById('hud-red-hp-bar'),
+      hudBlueHpBar: document.getElementById('hud-blue-hp-bar'),
+      hudRedHpVal: document.getElementById('hud-red-hp-val'),
+      hudBlueHpVal: document.getElementById('hud-blue-hp-val'),
+      hudRedStreak: document.getElementById('hud-red-streak'),
+      hudBlueStreak: document.getElementById('hud-blue-streak'),
+      hudRoundNow: document.getElementById('hud-round-now'),
+      hudRoundMax: document.getElementById('hud-round-max'),
+      hudClock: document.getElementById('hud-clock'),
+
+      spriteRed: document.getElementById('sprite-red'),
+      spriteBlue: document.getElementById('sprite-blue'),
+      popRed: document.getElementById('pop-red'),
+      popBlue: document.getElementById('pop-blue'),
+      shieldRed: document.getElementById('shield-red'),
+      shieldBlue: document.getElementById('shield-blue'),
+      beamRed: document.getElementById('beam-red'),
+      beamBlue: document.getElementById('beam-blue'),
+      calloutTop: document.getElementById('callout-top'),
+      calloutBot: document.getElementById('callout-bot'),
+
+      redTierTag: document.getElementById('red-tier-tag'),
+      blueTierTag: document.getElementById('blue-tier-tag'),
+      redSkillTag: document.getElementById('red-skill-tag'),
+      blueSkillTag: document.getElementById('blue-skill-tag'),
+      btnRedMode: document.getElementById('btn-red-mode'),
+      btnBlueMode: document.getElementById('btn-blue-mode'),
+      redSentence: document.getElementById('red-sentence'),
+      blueSentence: document.getElementById('blue-sentence'),
+      redOptsGrid: document.getElementById('red-opts-grid'),
+      blueOptsGrid: document.getElementById('blue-opts-grid'),
+      redTypeBox: document.getElementById('red-type-box'),
+      blueTypeBox: document.getElementById('blue-type-box'),
+      redTypeInp: document.getElementById('red-type-inp'),
+      blueTypeInp: document.getElementById('blue-type-inp'),
+      redTypeSub: document.getElementById('red-type-sub'),
+      blueTypeSub: document.getElementById('blue-type-sub'),
+      redLockMask: document.getElementById('red-lock-mask'),
+      blueLockMask: document.getElementById('blue-lock-mask'),
+      redLockTime: document.getElementById('red-lock-time'),
+      blueLockTime: document.getElementById('blue-lock-time'),
+
+      roundBar: document.getElementById('round-bar'),
+      barBadge: document.getElementById('bar-badge'),
+      barRedRes: document.getElementById('bar-red-res'),
+      barBlueRes: document.getElementById('bar-blue-res'),
+      btnNextRound: document.getElementById('btn-next-round'),
+
+      btnGlobalMode: document.getElementById('btn-global-mode'),
+      btnSfx: document.getElementById('btn-sfx'),
+      btnSetup: document.getElementById('btn-setup'),
+
+      modalSetup: document.getElementById('modal-setup'),
+      cfgRedName: document.getElementById('cfg-red-name'),
+      cfgBlueName: document.getElementById('cfg-blue-name'),
+      cfgRedSprites: document.getElementById('cfg-red-sprites'),
+      cfgBlueSprites: document.getElementById('cfg-blue-sprites'),
+      btnStartGame: document.getElementById('btn-start-game'),
+
+      modalVictory: document.getElementById('modal-victory'),
+      vicTitle: document.getElementById('vic-title'),
+      vicCards: document.getElementById('vic-cards'),
+      vicErrBadge: document.getElementById('vic-err-badge'),
+      vicErrList: document.getElementById('vic-err-list'),
+      btnRematch: document.getElementById('btn-rematch'),
+      btnBackSetup: document.getElementById('btn-back-setup')
+    };
+
+    function shuffleList(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * Map consecutive streak to Sentence Tier (1..4) and Skill Index (0..3)
+     * Streak 0 -> Tier 1 (LV.1 SIMPLE)
+     * Streak 1 -> Tier 2 (LV.2 EXPANDED)
+     * Streak 2 -> Tier 3 (LV.3 COMPOUND)
+     * Streak 3+ -> Tier 4 (LV.4 COMPLEX)
+     */
+    function getTierFromStreak(streak) {
+      return Math.min(4, streak + 1);
+    }
+
+    function getDamageFromStreak(streak) {
+      return BASE_DMG + streak * STREAK_STEP;
+    }
+
+    function pickIndependentQuestion(team, excludedVerb = null) {
+      const tier = getTierFromStreak(team.streak);
+      const bank = SENTENCE_TIERS[tier];
+
+      let pool = bank.filter(q => q.v1 !== excludedVerb && !team.usedVerbs.has(q.v1));
+      if (pool.length === 0) {
+        team.usedVerbs.clear();
+        pool = bank.filter(q => q.v1 !== excludedVerb);
+      }
+
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      team.usedVerbs.add(chosen.v1);
+
+      return {
+        v1: chosen.v1,
+        v2: chosen.v2,
+        s: chosen.s,
+        tier,
+        shuffledOpts: shuffleList(chosen.opts)
+      };
+    }
+
+    function renderSetupMonsters() {
+      [
+        { key: 'red', box: dom.cfgRedSprites, activeCls: 'border-rose-400 bg-rose-500/20' },
+        { key: 'blue', box: dom.cfgBlueSprites, activeCls: 'border-sky-400 bg-sky-400/20' }
+      ].forEach(({ key, box, activeCls }) => {
+        const current = state[key].monsterId;
+        box.innerHTML = '';
+        MONSTERS.forEach(m => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `p-1.5 rounded-xl border-2 flex flex-col items-center gap-1 transition ${
+            m.id === current ? activeCls : 'border-slate-800 bg-slate-950 hover:border-slate-600'
+          }`;
+          btn.innerHTML = `
+            <div class="w-9 h-9">${m.svg}</div>
+            <span class="font-retro font-black text-[8px] text-white">${m.name}</span>
+          `;
+          btn.addEventListener('click', () => {
+            audio.lock();
+            state[key].monsterId = m.id;
+            renderSetupMonsters();
+          });
+          box.appendChild(btn);
+        });
+      });
+    }
+
+    function applyArenaTheme() {
+      dom.arena.classList.remove('theme-stadium', 'theme-volcano', 'theme-cyber');
+      dom.arena.classList.add(state.theme);
+    }
+
+    function syncTeamInputUI(side) {
+      const team = state[side];
+      const isTyping = team.mode === 'typing';
+      if (side === 'red') {
+        dom.btnRedMode.textContent = isTyping ? '🧩 OPTS' : '⌨️ TYPE';
+        dom.redOptsGrid.classList.toggle('hidden', isTyping);
+        dom.redTypeBox.classList.toggle('hidden', !isTyping);
+      } else {
+        dom.btnBlueMode.textContent = isTyping ? '🧩 OPTS' : '⌨️ TYPE';
+        dom.blueOptsGrid.classList.toggle('hidden', isTyping);
+        dom.blueTypeBox.classList.toggle('hidden', !isTyping);
+      }
+
+      const bothTyping = state.red.mode === 'typing' && state.blue.mode === 'typing';
+      dom.btnGlobalMode.textContent = bothTyping ? '⌨️ TYPING' : '🧩 OPTIONS';
+    }
+
+    function updateHud() {
+      [
+        {
+          team: state.red,
+          bar: dom.hudRedHpBar,
+          hpVal: dom.hudRedHpVal,
+          streakEl: dom.hudRedStreak,
+          lvEl: dom.hudRedLv,
+          tierTag: dom.redTierTag,
+          skillTag: dom.redSkillTag
+        },
+        {
+          team: state.blue,
+          bar: dom.hudBlueHpBar,
+          hpVal: dom.hudBlueHpVal,
+          streakEl: dom.hudBlueStreak,
+          lvEl: dom.hudBlueLv,
+          tierTag: dom.blueTierTag,
+          skillTag: dom.blueSkillTag
+        }
+      ].forEach(({ team, bar, hpVal, streakEl, lvEl, tierTag, skillTag }) => {
+        const clampedHp = Math.max(0, team.hp);
+        const pct = Math.round((clampedHp / state.maxHp) * 100);
+        bar.style.width = `${pct}%`;
+
+        if (pct > 50) bar.className = 'hp-bar-fill h-full rounded-xs bg-emerald-400';
+        else if (pct > 25) bar.className = 'hp-bar-fill h-full rounded-xs bg-amber-400';
+        else bar.className = 'hp-bar-fill h-full rounded-xs bg-rose-500 animate-pulse';
+
+        const tier = getTierFromStreak(team.streak);
+        const tierInfo = SKILL_TIERS[tier - 1];
+        const atk = getDamageFromStreak(team.streak);
+
+        hpVal.textContent = clampedHp;
+        streakEl.textContent = `🔥${team.streak} · ⚔️${atk}`;
+        lvEl.textContent = `LV.${tier}`;
+        tierTag.textContent = tierInfo.label;
+        skillTag.textContent = tierInfo.skill;
+      });
+    }
+
+    function startBattle() {
+      audio.lock();
+      state.red.name = dom.cfgRedName.value.trim() || 'RED TEAM';
+      state.blue.name = dom.cfgBlueName.value.trim() || 'BLUE TEAM';
+
+      ['red', 'blue'].forEach(side => {
+        state[side].hp = state.maxHp;
+        state[side].streak = 0;
+        state[side].correctCount = 0;
+        state[side].mode = state.defaultMode;
+        state[side].usedVerbs.clear();
+        state[side].choice = null;
+        state[side].lockTs = null;
+      });
+
+      state.round = 1;
+      state.missedLog = [];
+
+      const redMon = MONSTERS.find(m => m.id === state.red.monsterId) || MONSTERS[0];
+      const blueMon = MONSTERS.find(m => m.id === state.blue.monsterId) || MONSTERS[1];
+
+      dom.hudRedName.textContent = state.red.name;
+      dom.hudBlueName.textContent = state.blue.name;
+      dom.spriteRed.innerHTML = redMon.svg;
+      dom.spriteBlue.innerHTML = blueMon.svg;
+      dom.hudRoundMax.textContent = state.maxRounds;
+
+      applyArenaTheme();
+      syncTeamInputUI('red');
+      syncTeamInputUI('blue');
+      updateHud();
+
+      dom.modalSetup.classList.add('hidden');
+      dom.modalVictory.classList.add('hidden');
+      loadRound();
+    }
+
+    function clearCombatEffects() {
+      dom.arena.classList.remove('vfx-atk-red', 'vfx-atk-blue', 'vfx-nova', 'vfx-recoil', 'anim-shake-sm', 'anim-shake-lg');
+      dom.fxSpeed.classList.add('hidden');
+      dom.fxStorm.classList.add('hidden');
+      dom.beamRed.classList.add('hidden');
+      dom.beamBlue.classList.add('hidden');
+      dom.shieldRed.classList.add('hidden');
+      dom.shieldBlue.classList.add('hidden');
+      dom.popRed.classList.add('hidden');
+      dom.popBlue.classList.add('hidden');
+    }
+
+    function loadRound() {
+      clearInterval(state.timerHandle);
+      clearCombatEffects();
+
+      state.resolved = false;
+      state.roundStartTs = performance.now();
+      state.red.choice = null;
+      state.red.lockTs = null;
+      state.blue.choice = null;
+      state.blue.lockTs = null;
+
+      dom.roundBar.classList.add('hidden');
+      dom.redLockMask.classList.add('hidden');
+      dom.blueLockMask.classList.add('hidden');
+
+      dom.spriteRed.className = 'w-20 h-20 sm:w-28 sm:h-28 anim-idle-l relative z-10';
+      dom.spriteBlue.className = 'w-20 h-20 sm:w-28 sm:h-28 anim-idle-r relative z-10';
+
+      dom.hudRoundNow.textContent = state.round;
+      dom.calloutTop.textContent = `⚡ ROUND ${state.round} · SPEED PK`;
+      dom.calloutBot.textContent = 'Faster right answer strikes first!';
+
+      // Independent anti-cheat questions for Red & Blue
+      const qRed = pickIndependentQuestion(state.red, null);
+      const qBlue = pickIndependentQuestion(state.blue, qRed.v1);
+      state.red.question = qRed;
+      state.blue.question = qBlue;
+
+      dom.redSentence.innerHTML = `${qRed.s} <span class="inline-block ml-1 px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/45 text-rose-300 font-black text-xs sm:text-sm">[${qRed.v1}]</span>`;
+      dom.blueSentence.innerHTML = `${qBlue.s} <span class="inline-block ml-1 px-2 py-0.5 rounded bg-sky-400/20 border border-sky-400/45 text-sky-300 font-black text-xs sm:text-sm">[${qBlue.v1}]</span>`;
+
+      dom.redTypeInp.value = '';
+      dom.blueTypeInp.value = '';
+      dom.redTypeInp.disabled = false;
+      dom.blueTypeInp.disabled = false;
+      dom.redTypeSub.disabled = false;
+      dom.blueTypeSub.disabled = false;
+
+      renderTeamOptions('red', qRed.shuffledOpts);
+      renderTeamOptions('blue', qBlue.shuffledOpts);
+      updateHud();
+      startRoundClock();
+    }
+
+    function renderTeamOptions(side, options) {
+      const isRed = side === 'red';
+      const grid = isRed ? dom.redOptsGrid : dom.blueOptsGrid;
+      const hotkeys = isRed ? ['1', '2', '3', '4'] : ['7', '8', '9', '0'];
+      const hoverStyle = isRed ? 'hover:border-rose-400 hover:bg-rose-500/15' : 'hover:border-sky-400 hover:bg-sky-400/15';
+      const badgeStyle = isRed ? 'bg-rose-500/20 text-rose-300 border-rose-500/40' : 'bg-sky-400/20 text-sky-300 border-sky-400/40';
+
+      grid.innerHTML = '';
+      options.forEach((word, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `spell-opt py-2 sm:py-2.5 px-2.5 rounded-xl bg-slate-950 border-2 border-slate-700 ${hoverStyle} flex items-center gap-2 text-left`;
+        btn.innerHTML = `
+          <span class="w-5 h-5 sm:w-6 sm:h-6 rounded border ${badgeStyle} font-retro font-black text-[9px] flex items-center justify-center shrink-0">${hotkeys[idx]}</span>
+          <span class="font-black text-sm sm:text-base text-white tracking-wide">${word}</span>
+        `;
+        btn.addEventListener('click', () => lockTeamAnswer(side, word));
+        grid.appendChild(btn);
+      });
+    }
+
+    function lockTeamAnswer(side, rawAnswer) {
+      if (state.resolved) return;
+      const team = state[side];
+      if (team.choice !== null) return;
+
+      const cleaned = (rawAnswer || '').trim().toLowerCase();
+      if (!cleaned) return;
+
+      team.choice = cleaned;
+      team.lockTs = performance.now();
+      audio.lock();
+
+      const elapsedSec = ((team.lockTs - state.roundStartTs) / 1000).toFixed(2);
+      if (side === 'red') {
+        dom.redLockTime.textContent = `${elapsedSec}s`;
+        dom.redLockMask.classList.remove('hidden');
+        dom.redTypeInp.disabled = true;
+        dom.redTypeSub.disabled = true;
+      } else {
+        dom.blueLockTime.textContent = `${elapsedSec}s`;
+        dom.blueLockMask.classList.remove('hidden');
+        dom.blueTypeInp.disabled = true;
+        dom.blueTypeSub.disabled = true;
+      }
+
+      if (state.red.choice !== null && state.blue.choice !== null) {
+        resolveCombatTurn();
+      }
+    }
+
+    function startRoundClock() {
+      clearInterval(state.timerHandle);
+      state.timeLeft = ROUND_SECONDS;
+      dom.hudClock.textContent = `${state.timeLeft}s`;
+      dom.hudClock.className = 'mt-1 px-2 py-0.5 rounded-full bg-indigo-600 text-white font-black text-[10px] sm:text-xs shadow';
+
+      state.timerHandle = setInterval(() => {
+        if (state.resolved) {
+          clearInterval(state.timerHandle);
+          return;
+        }
+        state.timeLeft -= 1;
+        dom.hudClock.textContent = `${state.timeLeft}s`;
+        if (state.timeLeft <= 5 && state.timeLeft > 0) {
+          dom.hudClock.className = 'mt-1 px-2 py-0.5 rounded-full bg-rose-600 text-white font-black text-[10px] sm:text-xs shadow animate-pulse';
+        }
+        if (state.timeLeft <= 0) {
+          clearInterval(state.timerHandle);
+          resolveCombatTurn();
+        }
+      }, 1000);
+    }
+
+    function showDamagePopup(el, text, colorClass) {
+      el.textContent = text;
+      el.className = `absolute -top-9 z-30 whitespace-nowrap font-black text-base sm:text-2xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.95)] anim-popup ${colorClass}`;
+      el.classList.remove('hidden');
+    }
+
+    function triggerArenaShake(heavy) {
+      dom.arena.classList.remove('anim-shake-sm', 'anim-shake-lg');
+      void dom.arena.offsetWidth;
+      dom.arena.classList.add(heavy ? 'anim-shake-lg' : 'anim-shake-sm');
+    }
+
+    function resolveCombatTurn() {
+      if (state.resolved) return;
+      state.resolved = true;
+      clearInterval(state.timerHandle);
+
+      // Reveal both consoles
+      dom.redLockMask.classList.add('hidden');
+      dom.blueLockMask.classList.add('hidden');
+
+      const qRed = state.red.question;
+      const qBlue = state.blue.question;
+      const redOk = state.red.choice === qRed.v2;
+      const blueOk = state.blue.choice === qBlue.v2;
+
+      if (!redOk) {
+        state.missedLog.push({
+          team: state.red.name,
+          v1: qRed.v1,
+          v2: qRed.v2,
+          wrong: state.red.choice || 'TIME UP'
+        });
+      }
+      if (!blueOk) {
+        state.missedLog.push({
+          team: state.blue.name,
+          v1: qBlue.v1,
+          v2: qBlue.v2,
+          wrong: state.blue.choice || 'TIME UP'
+        });
+      }
+
+      // Determine priority attacker
+      let attacker = null; // 'red' | 'blue' | null
+      let defenderShielded = false;
+      let deltaSec = '0.00';
+
+      if (redOk && blueOk) {
+        const tRed = state.red.lockTs ?? Infinity;
+        const tBlue = state.blue.lockTs ?? Infinity;
+        if (tRed <= tBlue) {
+          attacker = 'red';
+          deltaSec = ((tBlue - tRed) / 1000).toFixed(2);
+        } else {
+          attacker = 'blue';
+          deltaSec = ((tRed - tBlue) / 1000).toFixed(2);
+        }
+        defenderShielded = true;
+      } else if (redOk) {
+        attacker = 'red';
+      } else if (blueOk) {
+        attacker = 'blue';
+      }
+
+      // Compute damage BEFORE incrementing streak (so streak 0 -> 15, streak 1 -> 20, streak 2 -> 25...)
+      const redRawDmg = getDamageFromStreak(state.red.streak);
+      const blueRawDmg = getDamageFromStreak(state.blue.streak);
+
+      // Update streaks & correct counts
+      if (redOk) {
+        state.red.correctCount += 1;
+        state.red.streak += 1;
+      } else {
+        state.red.streak = 0;
+      }
+
+      if (blueOk) {
+        state.blue.correctCount += 1;
+        state.blue.streak += 1;
+      } else {
+        state.blue.streak = 0;
+      }
+
+      if (attacker === 'red') {
+        const skillIdx = Math.min(3, state.red.streak - 1);
+        const skillObj = SKILL_TIERS[skillIdx];
+        const finalDmg = defenderShielded ? Math.ceil(redRawDmg * 0.5) : redRawDmg;
+        state.blue.hp = Math.max(0, state.blue.hp - finalDmg);
+
+        audio.attack(skillIdx);
+        if (defenderShielded) audio.shield();
+
+        dom.arena.classList.add(skillIdx >= 2 ? 'vfx-nova' : 'vfx-atk-red');
+        if (skillIdx >= 1) dom.fxSpeed.classList.remove('hidden');
+        if (skillIdx >= 3) dom.fxStorm.classList.remove('hidden');
+
+        dom.spriteRed.className = 'w-20 h-20 sm:w-28 sm:h-28 anim-dash-l relative z-10';
+        dom.beamRed.className = `absolute left-0 right-0 z-20 rounded-full ${skillObj.redBeam}`;
+        dom.beamRed.classList.remove('hidden');
+
+        setTimeout(() => {
+          dom.beamRed.classList.add('hidden');
+          triggerArenaShake(skillIdx >= 1);
+          dom.spriteBlue.className = 'w-20 h-20 sm:w-28 sm:h-28 anim-hurt-r relative z-10';
+          if (defenderShielded) {
+            dom.shieldBlue.classList.remove('hidden');
+            dom.shieldBlue.classList.add('anim-shield');
+            showDamagePopup(dom.popBlue, `🛡️ -${finalDmg} HP`, 'text-cyan-300');
+          } else {
+            showDamagePopup(dom.popBlue, `-${finalDmg} HP 💥`, 'text-rose-400');
+          }
+          updateHud();
+        }, 230);
+
+        dom.calloutTop.textContent = defenderShielded
+          ? `⚡ RED FASTER (+${deltaSec}s)!`
+          : `⚔️ RED ${skillObj.skill}!`;
+        dom.calloutBot.textContent = defenderShielded
+          ? `First strike! Blue Hex Shield blocked 50% (-${finalDmg} HP)`
+          : `Direct hit! Dealt ${finalDmg} DMG`;
+        dom.barBadge.className = 'px-2.5 py-0.5 rounded-lg bg-rose-500 text-white shrink-0';
+        dom.barBadge.textContent = defenderShielded ? `⚡ RED FIRST -${finalDmg}` : `⚔️ RED HIT -${finalDmg}`;
+      } else if (attacker === 'blue') {
+        const skillIdx = Math.min(3, state.blue.streak - 1);
+        const skillObj = SKILL_TIERS[skillIdx];
+        const finalDmg = defenderShielded ? Math.ceil(blueRawDmg * 0.5) : blueRawDmg;
+        state.red.hp = Math.max(0, state.red.hp - finalDmg);
+
+        audio.attack(skillIdx);
+        if (defenderShielded) audio.shield();
+
+        dom.arena.classList.add(skillIdx >= 2 ? 'vfx-nova' : 'vfx-atk-blue');
+        if (skillIdx >= 1) dom.fxSpeed.classList.remove('hidden');
+        if (skillIdx >= 3) dom.fxStorm.classList.remove('hidden');
+
+        dom.spriteBlue.className = 'w-20 h-20 sm:w-28 sm:h-28 anim-dash-r relative z-10';
+        dom.beamBlue.className = `absolute left-0 right-0 z-20 rounded-full ${skillObj.blueBeam}`;
+        dom.beamBlue.classList.remove('hidden');
+
+        setTimeout(() => {
+          dom.beamBlue.classList.add('hidden');
+          triggerArenaShake(skillIdx >= 1);
+          dom.spriteRed.className = 'w-20 h-20 sm:w-28 sm:h-28 anim-hurt-l relative z-10';
+          if (defenderShielded) {
+            dom.shieldRed.classList.remove('hidden');
+            dom.shieldRed.classList.add('anim-shield');
+            showDamagePopup(dom.popRed, `🛡️ -${finalDmg} HP`, 'text-cyan-300');
+          } else {
+            showDamagePopup(dom.popRed, `-${finalDmg} HP 💥`, 'text-rose-400');
+          }
+          updateHud();
+        }, 230);
+
+        dom.calloutTop.textContent = defenderShielded
+          ? `⚡ BLUE FASTER (+${deltaSec}s)!`
+          : `⚔️ BLUE ${skillObj.skill}!`;
+        dom.calloutBot.textContent = defenderShielded
+          ? `First strike! Red Hex Shield blocked 50% (-${finalDmg} HP)`
+          : `Direct hit! Dealt ${finalDmg} DMG`;
+        dom.barBadge.className = 'px-2.5 py-0.5 rounded-lg bg-sky-400 text-slate-950 shrink-0';
+        dom.barBadge.textContent = defenderShielded ? `⚡ BLUE FIRST -${finalDmg}` : `⚔️ BLUE HIT -${finalDmg}`;
+      } else {
+        // Both wrong or timed out -> Backfire recoil
+        state.red.hp = Math.max(0, state.red.hp - RECOIL_DMG);
+        state.blue.hp = Math.max(0, state.blue.hp - RECOIL_DMG);
+        audio.recoil();
+
+        dom.arena.classList.add('vfx-recoil');
+        triggerArenaShake(false);
+        dom.spriteRed.className = 'w-20 h-20 sm:w-28 sm:h-28 anim-hurt-l relative z-10';
+        dom.spriteBlue.className = 'w-20 h-20 sm:w-28 sm:h-28 anim-hurt-r relative z-10';
+        showDamagePopup(dom.popRed, `-${RECOIL_DMG} RECOIL`, 'text-fuchsia-300');
+        showDamagePopup(dom.popBlue, `-${RECOIL_DMG} RECOIL`, 'text-fuchsia-300');
+        updateHud();
+
+        dom.calloutTop.textContent = '💫 DOUBLE MISS!';
+        dom.calloutBot.textContent = `Both teams took ${RECOIL_DMG} HP recoil!`;
+        dom.barBadge.className = 'px-2.5 py-0.5 rounded-lg bg-fuchsia-400 text-slate-950 shrink-0';
+        dom.barBadge.textContent = `💫 RECOIL -${RECOIL_DMG}`;
+      }
+
+      dom.barRedRes.textContent = `RED: ${qRed.v1} → ${qRed.v2} ${redOk ? '✅' : `❌(${state.red.choice || '⏰'})`}`;
+      dom.barBlueRes.textContent = `BLUE: ${qBlue.v1} → ${qBlue.v2} ${blueOk ? '✅' : `❌(${state.blue.choice || '⏰'})`}`;
+
+      const matchOver = state.red.hp <= 0 || state.blue.hp <= 0 || state.round >= state.maxRounds;
+      dom.btnNextRound.textContent = matchOver ? 'RESULTS 🏆' : 'NEXT ▶';
+      dom.roundBar.classList.remove('hidden');
+    }
+
+    function advanceRound() {
+      audio.lock();
+      if (state.red.hp <= 0 || state.blue.hp <= 0 || state.round >= state.maxRounds) {
+        openVictoryScreen();
+        return;
+      }
+      state.round += 1;
+      loadRound();
+    }
+
+    function openVictoryScreen() {
+      clearInterval(state.timerHandle);
+      audio.victory();
+      dom.modalVictory.classList.remove('hidden');
+
+      const r = state.red;
+      const b = state.blue;
+      if (r.hp > b.hp) dom.vicTitle.textContent = `🏆 ${r.name} WINS!`;
+      else if (b.hp > r.hp) dom.vicTitle.textContent = `🏆 ${b.name} WINS!`;
+      else if (r.correctCount > b.correctCount) dom.vicTitle.textContent = `🏆 ${r.name} WINS!`;
+      else if (b.correctCount > r.correctCount) dom.vicTitle.textContent = `🏆 ${b.name} WINS!`;
+      else dom.vicTitle.textContent = '🤝 DRAW MATCH!';
+
+      dom.vicCards.innerHTML = [r, b].map((t, idx) => {
+        const mon = MONSTERS.find(m => m.id === t.monsterId) || MONSTERS[0];
+        const borderCls = idx === 0 ? 'border-rose-500/60 bg-rose-950/35' : 'border-sky-400/60 bg-sky-950/35';
+        return `
+          <div class="p-3.5 rounded-2xl border-2 ${borderCls} flex items-center gap-3">
+            <div class="w-12 h-12 shrink-0">${mon.svg}</div>
+            <div class="min-w-0">
+              <div class="font-black text-sm text-white truncate">${t.name}</div>
+              <div class="text-xs font-extrabold text-slate-300 mt-0.5">HP ${t.hp}/${state.maxHp} · Correct ${t.correctCount}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      dom.vicErrBadge.textContent = state.missedLog.length;
+      if (state.missedLog.length === 0) {
+        dom.vicErrList.innerHTML = `<div class="col-span-full text-center py-3 text-emerald-300 font-black text-xs">100% FLAWLESS VICTORY!</div>`;
+      } else {
+        dom.vicErrList.innerHTML = state.missedLog.map(item => `
+          <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-xs font-black flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] text-slate-500 mr-1">[${item.team}]</span>
+              <span class="text-slate-300">${item.v1}</span> → <strong class="text-emerald-300">${item.v2}</strong>
+            </div>
+            <span class="text-[10px] text-rose-400 line-through shrink-0">${item.wrong}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 5. EVENT BINDINGS & KEYBOARD SHORTCUTS
+     * =========================================================================
+     */
+    function setupBindings() {
+      // Starting HP selector
+      document.querySelectorAll('.cfg-hp').forEach(btn => {
+        btn.addEventListener('click', () => {
+          audio.lock();
+          state.maxHp = Number(btn.dataset.hp);
+          document.querySelectorAll('.cfg-hp').forEach(b => {
+            b.className = 'cfg-hp py-1.5 rounded-lg text-xs font-black bg-slate-900 border border-slate-800 text-slate-400';
+          });
+          btn.className = 'cfg-hp py-1.5 rounded-lg text-xs font-black bg-emerald-400/20 border border-emerald-400 text-emerald-300';
+        });
+      });
+
+      // Rounds selector
+      document.querySelectorAll('.cfg-rounds').forEach(btn => {
+        btn.addEventListener('click', () => {
+          audio.lock();
+          state.maxRounds = Number(btn.dataset.rounds);
+          document.querySelectorAll('.cfg-rounds').forEach(b => {
+            b.className = 'cfg-rounds py-1.5 rounded-lg text-xs font-black bg-slate-900 border border-slate-800 text-slate-400';
+          });
+          btn.className = 'cfg-rounds py-1.5 rounded-lg text-xs font-black bg-amber-400/20 border border-amber-400 text-amber-300';
+        });
+      });
+
+      // Default input mode selector
+      document.querySelectorAll('.cfg-mode').forEach(btn => {
+        btn.addEventListener('click', () => {
+          audio.lock();
+          state.defaultMode = btn.dataset.mode;
+          document.querySelectorAll('.cfg-mode').forEach(b => {
+            b.className = 'cfg-mode py-1.5 rounded-lg text-xs font-black bg-slate-900 border border-slate-800 text-slate-400';
+          });
+          btn.className = 'cfg-mode py-1.5 rounded-lg text-xs font-black bg-sky-400/20 border border-sky-400 text-sky-300';
+        });
+      });
+
+      // Arena theme selector
+      document.querySelectorAll('.cfg-theme').forEach(btn => {
+        btn.addEventListener('click', () => {
+          audio.lock();
+          state.theme = btn.dataset.theme;
+          document.querySelectorAll('.cfg-theme').forEach(b => {
+            b.className = 'cfg-theme py-1.5 rounded-lg text-[10px] font-black bg-slate-900 border border-slate-800 text-slate-400';
+          });
+          btn.className = 'cfg-theme py-1.5 rounded-lg text-[10px] font-black bg-indigo-400/20 border border-indigo-400 text-indigo-300';
+        });
+      });
+
+      // Per-team and global input mode switches
+      dom.btnRedMode.addEventListener('click', () => {
+        audio.lock();
+        state.red.mode = state.red.mode === 'options' ? 'typing' : 'options';
+        syncTeamInputUI('red');
+      });
+
+      dom.btnBlueMode.addEventListener('click', () => {
+        audio.lock();
+        state.blue.mode = state.blue.mode === 'options' ? 'typing' : 'options';
+        syncTeamInputUI('blue');
+      });
+
+      dom.btnGlobalMode.addEventListener('click', () => {
+        audio.lock();
+        const nextMode = (state.red.mode === 'typing' && state.blue.mode === 'typing') ? 'options' : 'typing';
+        state.red.mode = nextMode;
+        state.blue.mode = nextMode;
+        syncTeamInputUI('red');
+        syncTeamInputUI('blue');
+      });
+
+      // Typing lock buttons & Enter key
+      dom.redTypeSub.addEventListener('click', () => lockTeamAnswer('red', dom.redTypeInp.value));
+      dom.blueTypeSub.addEventListener('click', () => lockTeamAnswer('blue', dom.blueTypeInp.value));
+      dom.redTypeInp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          lockTeamAnswer('red', dom.redTypeInp.value);
+        }
+      });
+      dom.blueTypeInp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          lockTeamAnswer('blue', dom.blueTypeInp.value);
+        }
+      });
+
+      // Main flow buttons
+      dom.btnStartGame.addEventListener('click', startBattle);
+      dom.btnNextRound.addEventListener('click', advanceRound);
+      dom.btnRematch.addEventListener('click', startBattle);
+      dom.btnBackSetup.addEventListener('click', () => {
+        audio.lock();
+        dom.modalVictory.classList.add('hidden');
+        dom.modalSetup.classList.remove('hidden');
+      });
+      dom.btnSetup.addEventListener('click', () => {
+        clearInterval(state.timerHandle);
+        dom.modalSetup.classList.remove('hidden');
+      });
+
+      // SFX mute toggle
+      dom.btnSfx.addEventListener('click', () => {
+        audio.enabled = !audio.enabled;
+        dom.btnSfx.textContent = audio.enabled ? '🔊 SFX' : '🔇 MUTE';
+        if (audio.enabled) audio.lock();
+      });
+
+      // Keyboard controls (1-4 for Red, 7-0 for Blue, Space/Enter for Next)
+      window.addEventListener('keydown', e => {
+        if (!dom.modalSetup.classList.contains('hidden') || !dom.modalVictory.classList.contains('hidden')) return;
+        const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+        if (activeTag === 'input') return;
+
+        if (!state.resolved) {
+          const redMap = { '1': 0, '2': 1, '3': 2, '4': 3 };
+          const blueMap = { '7': 0, '8': 1, '9': 2, '0': 3 };
+
+          if (e.key in redMap && state.red.mode === 'options' && state.red.question) {
+            e.preventDefault();
+            lockTeamAnswer('red', state.red.question.shuffledOpts[redMap[e.key]]);
+          } else if (e.key in blueMap && state.blue.mode === 'options' && state.blue.question) {
+            e.preventDefault();
+            lockTeamAnswer('blue', state.blue.question.shuffledOpts[blueMap[e.key]]);
+          }
+        } else if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          advanceRound();
+        }
+      });
+    }
+
+    renderSetupMonsters();
+    setupBindings();
+  </script>
+</body>
+</html>
